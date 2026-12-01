@@ -83,6 +83,10 @@
   --header-blur: 12px;         /* 毛玻璃模糊半径 */
   --header-shadow: 0 1px 0 rgba(0, 0, 0, 0.03), 0 8px 24px -14px rgba(0, 0, 0, 0.22);
   --header-dur: 200ms;         /* 收起动画时长 */
+  --dur-hover: 150ms;          /* 悬停过渡 */
+  --ease-out: ease-out;        /* 悬停缓动，比全站 --ease 更直接 */
+  --shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 8px 22px -8px rgba(0, 0, 0, 0.28);
   --content: 980px;            /* Apple 的正文最大宽度 */
 }
 
@@ -103,6 +107,8 @@
     --accent-soft: rgba(41, 151, 255, 0.14);
     --header-bg: rgba(22, 22, 23, 0.78);
     --header-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 28px -14px rgba(0, 0, 0, 0.85);
+    --shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.6);
+    --shadow-hover: 0 10px 26px -8px rgba(0, 0, 0, 0.9);
     --chip-bg: #272727;
     --chip-text: #a1a1a6;
     --selection: rgba(41, 151, 255, 0.28);
@@ -443,18 +449,25 @@ hr {
   padding: var(--space-400);
   text-decoration: none;
   color: inherit;
-  transition: transform var(--dur-slow) var(--ease),
-    background var(--dur-fast) var(--ease);
+  cursor: pointer;
+  box-shadow: var(--shadow-rest);
+  transition:
+    transform var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out);
 }
 
+/* 悬停：上浮 2px + 底色加深 8% + 阴影加深，150ms 平滑进出 */
 .card:hover {
   transform: translateY(-2px);
   background: color-mix(in srgb, var(--bg-card) 92%, var(--text));
+  box-shadow: var(--shadow-hover);
   text-decoration: none;
 }
 
 .card:active {
-  transform: scale(0.99);
+  transform: translateY(0);
+  box-shadow: var(--shadow-rest);
 }
 
 .card-title {
@@ -593,28 +606,39 @@ hr {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  min-width: 120px;
   font-size: var(--text-base);
   font-weight: 600;
   line-height: 1.4;
-  padding: var(--space-100) var(--space-300);
-  border-radius: var(--radius-full);
+  padding: var(--space-100) var(--space-400);
+  /* 长方形按钮：小圆角，不再是胶囊 */
+  border-radius: var(--radius-sm);
   border: 0;
   background: var(--accent);
   color: #ffffff;
   text-decoration: none;
-  transition: background var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+  cursor: pointer;
+  box-shadow: var(--shadow-rest);
+  transition:
+    transform var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out);
 }
 
+/* 悬停：上浮 2px + 底色加深 8% + 阴影加深 */
 .btn:hover {
-  background: var(--accent-hover);
+  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--accent) 92%, #000000);
+  box-shadow: var(--shadow-hover);
   color: #ffffff;
   text-decoration: none;
 }
 
 .btn:active {
-  transform: scale(0.98);
+  transform: translateY(0);
+  box-shadow: var(--shadow-rest);
 }
 
 /* ---------- 正文（Markdown 渲染结果） ---------- */
@@ -1028,4 +1052,18 @@ hr {
 .site {
   position: relative;
   z-index: 1;
+}
+
+/* 悬停位移在减弱动效时关闭，颜色与阴影变化保留 */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .card {
+    transition: none;
+  }
+  .btn:hover,
+  .card:hover,
+  .btn:active,
+  .card:active {
+    transform: none;
+  }
 }
