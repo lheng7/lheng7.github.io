@@ -87,6 +87,7 @@
   --ease-out: ease-out;        /* 悬停缓动，比全站 --ease 更直接 */
   --shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.06);
   --shadow-hover: 0 8px 22px -8px rgba(0, 0, 0, 0.28);
+  --hover-tint: color-mix(in srgb, var(--text) 8%, transparent);
   --content: 980px;            /* Apple 的正文最大宽度 */
 }
 
@@ -109,6 +110,7 @@
     --header-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 28px -14px rgba(0, 0, 0, 0.85);
     --shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.6);
     --shadow-hover: 0 10px 26px -8px rgba(0, 0, 0, 0.9);
+    --hover-tint: color-mix(in srgb, var(--text) 10%, transparent);
     --chip-bg: #272727;
     --chip-text: #a1a1a6;
     --selection: rgba(41, 151, 255, 0.28);
@@ -218,16 +220,19 @@ main {
   text-decoration: none;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  transition: opacity var(--dur-fast) var(--ease);
+  padding: var(--space-75);
+  margin-inline-start: calc(var(--space-75) * -1);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur-hover) var(--ease-out);
 }
 
 .brand:hover {
-  opacity: 0.65;
+  background: var(--hover-tint);
 }
 
 .site-nav {
   display: flex;
-  gap: var(--space-300);
+  gap: var(--space-75);
   flex-wrap: wrap;
 }
 
@@ -237,12 +242,17 @@ main {
   line-height: 1;
   color: var(--text-soft);
   text-decoration: none;
-  padding-block: var(--space-75);
-  transition: color var(--dur-fast) var(--ease);
+  padding: var(--space-75) var(--space-100);
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
 }
 
 .site-nav a:hover {
   color: var(--text);
+  background: var(--hover-tint);
+  text-decoration: none;
 }
 
 .site-nav a[aria-current="page"] {
@@ -253,7 +263,7 @@ main {
 /* 窄屏把导航收到 16px 间距，避免换行 */
 @media (max-width: 480px) {
   .site-nav {
-    gap: var(--space-200);
+    gap: 0;
   }
 }
 
@@ -285,7 +295,7 @@ main {
 .footer-links a {
   color: var(--text-soft);
   text-decoration: none;
-  transition: color var(--dur-fast) var(--ease);
+  transition: color var(--dur-hover) var(--ease-out);
 }
 
 .footer-links a:hover {
@@ -335,7 +345,7 @@ p {
 a {
   color: var(--link);
   text-decoration: none;
-  transition: color var(--dur-fast) var(--ease);
+  transition: color var(--dur-hover) var(--ease-out);
 }
 
 a:hover {
@@ -425,9 +435,14 @@ hr {
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--link);
+  display: inline-block;
+  transition:
+    transform var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out);
 }
 
 .section-head .more:hover {
+  transform: translateX(2px);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -546,6 +561,7 @@ hr {
 
 .breadcrumb a {
   color: var(--text-soft);
+  transition: color var(--dur-hover) var(--ease-out);
 }
 
 .breadcrumb a:hover {
@@ -891,12 +907,17 @@ hr {
 .lang-switch a {
   color: var(--text-faint);
   text-decoration: none;
-  padding-block: var(--space-75);
-  transition: color var(--dur-fast) var(--ease);
+  padding: var(--space-75);
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
 }
 
 .lang-switch a:hover {
   color: var(--text);
+  background: var(--hover-tint);
+  text-decoration: none;
 }
 
 .lang-switch a[aria-current="true"] {
