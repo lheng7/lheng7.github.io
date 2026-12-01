@@ -19,7 +19,7 @@
   --accent: #0071e3;           /* Apple 的按钮蓝 */
   --accent-hover: #0077ed;
   --accent-soft: rgba(0, 113, 227, 0.1);
-  --header-bg: rgba(255, 255, 255, 0.72);
+  --header-bg: rgba(255, 255, 255, 0.78);
   --chip-bg: #ffffff;
   --chip-text: #6e6e73;
   --selection: rgba(0, 113, 227, 0.18);
@@ -78,7 +78,11 @@
 
   /* ---------- 结构 ---------- */
   --measure: 68ch;
-  --header-h: 44px;            /* Apple 导航条的高度 */
+  --header-h: 80px;            /* 顶部时导航高度 */
+  --header-h-compact: 64px;    /* 滚过阈值后收起的高度 */
+  --header-blur: 12px;         /* 毛玻璃模糊半径 */
+  --header-shadow: 0 1px 0 rgba(0, 0, 0, 0.03), 0 8px 24px -14px rgba(0, 0, 0, 0.22);
+  --header-dur: 200ms;         /* 收起动画时长 */
   --content: 980px;            /* Apple 的正文最大宽度 */
 }
 
@@ -97,7 +101,8 @@
     --accent: #2997ff;
     --accent-hover: #47a6ff;
     --accent-soft: rgba(41, 151, 255, 0.14);
-    --header-bg: rgba(22, 22, 23, 0.72);
+    --header-bg: rgba(22, 22, 23, 0.78);
+    --header-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 28px -14px rgba(0, 0, 0, 0.85);
     --chip-bg: #272727;
     --chip-text: #a1a1a6;
     --selection: rgba(41, 151, 255, 0.28);
@@ -161,10 +166,27 @@ main {
   position: sticky;
   top: 0;
   z-index: 20;
+  height: var(--header-h);
+  /* 顶部时完全透明，让首屏文字浮在背景层上 */
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  /* backdrop-filter 不参与过渡：从 none 到 blur 的插值在各浏览器表现不一致，
+     直接让模糊在越过阈值时出现，视觉上被高度与背景的 200ms 盖住 */
+  transition:
+    height var(--header-dur) var(--ease),
+    background-color var(--header-dur) var(--ease),
+    border-color var(--header-dur) var(--ease),
+    box-shadow var(--header-dur) var(--ease);
+}
+
+/* 滚过阈值后：收起、上毛玻璃、加细阴影。类由 BaseLayout 里的脚本切换 */
+.site-header.is-scrolled {
+  height: var(--header-h-compact);
   background: var(--header-bg);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--border-soft);
+  backdrop-filter: saturate(180%) blur(var(--header-blur));
+  -webkit-backdrop-filter: saturate(180%) blur(var(--header-blur));
+  border-bottom-color: var(--border-soft);
+  box-shadow: var(--header-shadow);
 }
 
 .site-header .wrap {
@@ -172,7 +194,14 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-300);
-  height: var(--header-h);
+  height: 100%;
+}
+
+/* 减弱动效时不做高度动画 */
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
 }
 
 .brand {

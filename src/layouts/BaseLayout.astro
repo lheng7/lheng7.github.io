@@ -161,6 +161,33 @@ const year = new Date().getFullYear();
     </div>
 
     <script>
+      // 吸顶导航：滚过展开高度后收起，并浮出毛玻璃与阴影。
+      // 阈值直接取 CSS 变量，改 --header-h 时不用同步改这里。
+      const header = document.querySelector<HTMLElement>('.site-header');
+      if (header) {
+        const expanded = parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue('--header-h'),
+        );
+        const threshold = Number.isFinite(expanded) ? expanded : 80;
+        let queued = false;
+
+        const syncHeader = () => {
+          header.classList.toggle('is-scrolled', window.scrollY > threshold);
+          queued = false;
+        };
+
+        syncHeader(); // 刷新后停在中段时，首帧就是正确状态
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(syncHeader);
+          },
+          { passive: true },
+        );
+      }
+
       // 滚动渐显：首屏以外的区块进入视口时上浮淡入，只播放一次。
       // .reveal 在运行时才加，所以没有 JS 时内容照常显示。
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
