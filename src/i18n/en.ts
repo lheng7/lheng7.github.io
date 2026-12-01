@@ -32,6 +32,8 @@ const en = {
   'project.time': 'Timeline',
   'project.tags': 'Tags',
   'project.coverAlt': 'cover image',
+  'toc.title': 'Contents',
+  'top.label': 'Back to top',
 
   'about.metaTitle': 'About',
   'about.metaDescription': 'About lheng7, undergraduate in Electrical Engineering at Tsinghua University.',

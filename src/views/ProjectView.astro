@@ -14,7 +14,11 @@ interface Props {
 const { project, locale } = Astro.props;
 const t = useTranslations(locale);
 const { title, summary, startDate, endDate, tags, links, cover } = project.data;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
+
+/** 目录只收 h2 / h3；少于 3 条就不显示，短文章加目录反而是噪音 */
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = toc.length >= 3;
 
 const slug = projectSlug(project.id);
 const period = formatRange(startDate, endDate, locale);
@@ -93,9 +97,30 @@ const alternates: Alternate[] = [
     }
   </header>
 
-  <article class="prose">
-    <Content />
-  </article>
+  <div class:list={['prose-layout', { 'has-toc': showToc }]}>
+    {
+      showToc && (
+        <aside class="toc" aria-labelledby="toc-title">
+          <p class="toc-title" id="toc-title">
+            {t('toc.title')}
+          </p>
+          <ul>
+            {toc.map((h) => (
+              <li class:list={['toc-item', `toc-d${h.depth}`]}>
+                <a href={`#${h.slug}`} data-toc-link data-target={h.slug}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+
+    <article class="prose" data-article>
+      <Content />
+    </article>
+  </div>
 
   <hr />
   <p class="small muted">

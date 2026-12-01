@@ -160,6 +160,17 @@ const year = new Date().getFullYear();
       </footer>
     </div>
 
+    <button class="to-top" type="button" data-to-top aria-label={t('top.label')}>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+        <path
+          d="M10 16V5M10 5l-4.5 4.5M10 5l4.5 4.5"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+    </button>
+
     <script>
       // 吸顶导航：滚过展开高度后收起，并浮出毛玻璃与阴影。
       // 阈值直接取 CSS 变量，改 --header-h 时不用同步改这里。
@@ -234,6 +245,100 @@ const year = new Date().getFullYear();
         );
 
         observer.observe(statementSection);
+      }
+
+      // ---------- 目录：锚点平滑滚动 + 当前位置高亮 ----------
+      const compactHeader = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--header-h-compact'),
+      );
+      const anchorOffset = (Number.isFinite(compactHeader) ? compactHeader : 64) + 16;
+
+      /** 600ms 缓出滚动到目标位置；减弱动效时直接跳过去 */
+      const scrollToY = (targetY: number) => {
+        const y = Math.max(0, targetY);
+        if (prefersReduced) {
+          window.scrollTo(0, y);
+          return;
+        }
+        const startY = window.scrollY;
+        const delta = y - startY;
+        if (Math.abs(delta) < 2) return;
+        const duration = 600;
+        const t0 = performance.now();
+        const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
+        const step = (now: number) => {
+          const p = Math.min(1, (now - t0) / duration);
+          window.scrollTo(0, startY + delta * easeOut(p));
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+
+      const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+      const article = document.querySelector<HTMLElement>('[data-article]');
+
+      if (tocLinks.length > 0 && article) {
+        // 点目录：补偿吸顶导航高度后再滚，避免标题被盖住
+        for (const link of tocLinks) {
+          link.addEventListener('click', (event) => {
+            const id = link.dataset.target;
+            if (!id) return;
+            const target = document.getElementById(id);
+            if (!target) return;
+            event.preventDefault();
+            scrollToY(target.getBoundingClientRect().top + window.scrollY - anchorOffset);
+            history.replaceState(null, '', `#${id}`);
+          });
+        }
+
+        // 高亮：取最后一个已经越过参考线的标题
+        const heads = Array.from(article.querySelectorAll<HTMLElement>('h2[id], h3[id]'));
+        const linkById = new Map(tocLinks.map((a) => [a.dataset.target ?? '', a]));
+        let spyQueued = false;
+
+        const syncSpy = () => {
+          spyQueued = false;
+          if (heads.length === 0) return;
+          let current = heads[0];
+          for (const head of heads) {
+            if (head.getBoundingClientRect().top - anchorOffset <= 1) current = head;
+            else break;
+          }
+          for (const link of tocLinks) link.classList.remove('is-active');
+          linkById.get(current.id)?.classList.add('is-active');
+        };
+
+        syncSpy(); // 带 hash 直接进来时首帧就正确
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (spyQueued) return;
+            spyQueued = true;
+            requestAnimationFrame(syncSpy);
+          },
+          { passive: true },
+        );
+      }
+
+      // ---------- 回到顶部：滚过接近一屏后浮现 ----------
+      const toTop = document.querySelector<HTMLElement>('[data-to-top]');
+      if (toTop) {
+        let topQueued = false;
+        const syncTop = () => {
+          topQueued = false;
+          toTop.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.9);
+        };
+        syncTop();
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (topQueued) return;
+            topQueued = true;
+            requestAnimationFrame(syncTop);
+          },
+          { passive: true },
+        );
+        toTop.addEventListener('click', () => scrollToY(0));
       }
     </script>
   </body>

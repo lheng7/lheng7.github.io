@@ -30,6 +30,8 @@ const zh = {
   'project.time': '时间',
   'project.tags': '关键词',
   'project.coverAlt': '封面',
+  'toc.title': '目录',
+  'top.label': '回到顶部',
 
   'about.metaTitle': '关于',
   'about.metaDescription': '关于lheng7：清华大学电子工程系本科在读。',
